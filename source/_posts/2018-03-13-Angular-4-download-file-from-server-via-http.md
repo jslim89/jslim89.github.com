@@ -18,7 +18,7 @@ constructor(
 
 downloadFile() {
   return this.http
-    .get('https://jslim.net/path/to/file/download', {
+    .get('https://jsl.im/path/to/file/download', {
       responseType: ResponseContentType.Blob,
       search: // query string if have
     })

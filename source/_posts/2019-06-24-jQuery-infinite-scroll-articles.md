@@ -176,8 +176,8 @@ $(window).scroll(function () {
     "description": "This is the description",
     "og_title": "How to kickstart JavaScript?",
     "og_description": "This is the open graph description",
-    "image": "http://jslim.net/path/to/image.jpg",
-    "url": "http://jslim.net/path/to/articles/",
+    "image": "http://jsl.im/path/to/image.jpg",
+    "url": "http://jsl.im/path/to/articles/",
     "content": "<div>The html content</div>",
 }
 ```

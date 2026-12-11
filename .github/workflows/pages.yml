@@ -1,34 +1,66 @@
-name: Pages
+name: Deploy Hugo site to Pages
 
 on:
   push:
     branches:
-      - source  # default branch
+      - source
+  workflow_dispatch:
 
 permissions:
-  contents: write  # lets the deploy step push to master
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  pages:
+  build:
     runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.172.0
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Use Node.js 24
-        uses: actions/setup-node@v7
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          node-version: '24'
+          submodules: recursive
 
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Build
-        run: npm run build
-
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./public
-          publish_branch: master  # deploying branch
+          hugo-version: ${{ env.HUGO_VERSION }}
+          extended: true
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build with Hugo
+        env:
+          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+          HUGO_ENVIRONMENT: production
+        run: |
+          hugo \
+            --gc \
+            --minify
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

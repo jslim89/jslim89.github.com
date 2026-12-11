@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - source
+      - migrate/hexo-to-hugo
   workflow_dispatch:
 
 permissions:

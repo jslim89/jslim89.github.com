@@ -1,0 +1,22 @@
+{{- if and (or hugo.IsProduction (eq site.Params.env "production")) site.Params.gtmId }}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var tags = document.querySelectorAll('.post-tags a');
+    if (tags.length > 0 && window.dataLayer) {
+      tags.forEach(function (el) {
+        var label = el.textContent.trim();
+        window.dataLayer.push({
+          'event': 'gaEvent',
+          'gaEventCategory': 'Custom Dimension Event',
+          'gaEventAction': 'Post tag',
+          'gaEventLabel': label,
+          'gaEventValue': 0,
+          'gaNonInteraction': 1,
+          'gaDimensionsTag': label,
+          'gaMetricsTag': 1
+        });
+      });
+    }
+  });
+</script>
+{{- end }}

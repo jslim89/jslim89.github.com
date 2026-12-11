@@ -1,0 +1,51 @@
+{{- if and (or hugo.IsProduction (eq site.Params.env "production")) site.Params.disqusShortname }}
+{{- $shortname := site.Params.disqusShortname -}}
+{{- $identifier := strings.TrimPrefix "/" .RelPermalink -}}
+<div id="disqus_thread" style="margin-top: 2rem;">
+  <button id="disqus-load-btn" class="button" type="button" style="display: none; cursor: pointer;">Load Comments</button>
+</div>
+<script>
+  var disqus_config = function () {
+    this.page.url = {{ .Permalink }};
+    this.page.identifier = {{ $identifier }};
+    this.page.title = {{ .Title }};
+  };
+
+  (function () {
+    var loaded = false;
+    var btn = document.getElementById('disqus-load-btn');
+
+    function loadDisqus() {
+      if (loaded) return;
+      loaded = true;
+      if (btn) btn.style.display = 'none';
+      var d = document, s = d.createElement('script');
+      s.src = 'https://{{ $shortname }}.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', +new Date());
+      (d.head || d.body).appendChild(s);
+    }
+
+    if (btn) {
+      btn.addEventListener('click', loadDisqus);
+    }
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 2500) : null;
+
+    fetch('https://disqus.com/next/config.json', controller ? { signal: controller.signal } : {})
+      .then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          loadDisqus();
+        } else if (btn) {
+          btn.style.display = 'inline-block';
+        }
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        if (btn) btn.style.display = 'inline-block';
+      });
+  })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+{{- end }}
